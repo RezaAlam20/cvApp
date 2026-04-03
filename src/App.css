@@ -80,10 +80,18 @@ textarea {
 }
 
 #practicalInfo {
+  position: relative;
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
 }
 #educationInfo {
+  position: relative;
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
+}
+#removeEdu,
+#removeExp {
+  position: absolute;
+  right: 0;
+  top: 0;
 }

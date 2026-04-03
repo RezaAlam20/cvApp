@@ -3,58 +3,78 @@ import "./App.css";
 
 function GeneralInfo({ state }) {
   return (
-    <section id="generalInfo">
+    <section id="generalInfo" className="box">
       <InputPanel id="name" state={state}>
-        First Name:
+        First Name
       </InputPanel>
       <InputPanel id="lastName" state={state}>
-        Last Name:
+        Last Name
       </InputPanel>
       <InputPanel id="email" type="email" state={state}>
-        Email:
+        Email
       </InputPanel>
       <InputPanel id="phone" type="number" state={state}>
-        Phone Number:
+        Phone Number
       </InputPanel>
     </section>
   );
 }
 
-function PracticalExpInfo({ state }) {
+function PracticalExpInfo({ state, uniqueId, handleRemove }) {
+  function handleBtn(e) {
+    e.preventDefault();
+    handleRemove(uniqueId);
+  }
   return (
-    <section id="practicalInfo">
+    <section id="practicalInfo" className="box">
       <InputPanel id="companyName" state={state}>
-        Company Name:
+        Company Name
       </InputPanel>
       <InputPanel id="positionTitle" state={state}>
-        Positon Title:
+        Positon Title
       </InputPanel>
       <InputPanel id="responsibilities" textarea={true} state={state}>
-        Main Responsibilities:
+        Main Responsibilities
       </InputPanel>
       <InputPanel id="startDate" type="date" state={state}>
-        Date Joined:
+        Date Joined
       </InputPanel>
       <InputPanel id="endDate" type="date" state={state}>
-        Date Left:
+        Date Left
       </InputPanel>
+      {state == "idle" ? (
+        <button id="removeExp" onClick={(e) => handleBtn(e)}>
+          X
+        </button>
+      ) : null}
     </section>
   );
 }
 
-function EducationInfo({ state }) {
+function EducationInfo({ state, uniqueId, handleRemove }) {
+  function handleBtn(e) {
+    e.preventDefault();
+    handleRemove(uniqueId);
+  }
   return (
-    <section id="educationInfo">
-      <InputPanel id="schoolName" state={state}>
-        School Name:
-      </InputPanel>
-      <InputPanel id="studyTitle" state={state}>
-        Title of Study:
-      </InputPanel>
-      <InputPanel id="studyDate" type="date" state={state}>
-        Date of Study:
-      </InputPanel>
-    </section>
+    <>
+      <section id="educationInfo" className={`box ${uniqueId}`}>
+        <InputPanel id="schoolName" state={state}>
+          School Name
+        </InputPanel>
+        <InputPanel id="studyTitle" state={state}>
+          Title of Study
+        </InputPanel>
+        <InputPanel id="studyDate" type="date" state={state}>
+          Date of Study
+        </InputPanel>
+        {state == "idle" ? (
+          <button id="removeEdu" onClick={(e) => handleBtn(e)}>
+            X
+          </button>
+        ) : null}
+      </section>
+    </>
   );
 }
 
@@ -86,20 +106,16 @@ function InputPanel({ id, type = "text", children, textarea = false, state }) {
 
   if (display) {
     return (
-      <div>
-        <label htmlFor={id}>
-          {children}
-          {element}
-        </label>
+      <div className="inputContainer" id={id + "-div"}>
+        <label htmlFor={id}>{children}</label>
+        {element}
       </div>
     );
   } else {
     return (
-      <div>
-        <label htmlFor={id}>
-          {children}
-          {value}
-        </label>
+      <div className="inputContainer">
+        <label htmlFor={id}>{children}</label>
+        {value}
       </div>
     );
   }
@@ -107,6 +123,8 @@ function InputPanel({ id, type = "text", children, textarea = false, state }) {
 
 function App() {
   const [state, setState] = useState("idle");
+  const [eduList, setEduList] = useState([]);
+  const [expList, setExpList] = useState([]);
   function handleSubmit(e) {
     e.preventDefault();
     setState("submitted");
@@ -115,15 +133,49 @@ function App() {
     e.preventDefault();
     setState("idle");
   }
+  function handleEduAdd(e) {
+    e.preventDefault();
+    setEduList([...eduList, { uniqueId: crypto.randomUUID() }]);
+  }
+  function handleRemove(id) {
+    setEduList(eduList.filter((item) => item.uniqueId !== id));
+    setExpList(expList.filter((item) => item.uniqueId !== id));
+  }
+  function handleExpAdd(e) {
+    e.preventDefault();
+    setExpList([...expList, { uniqueId: crypto.randomUUID() }]);
+  }
+
   return (
     <form>
       <GeneralInfo state={state} />
-      <EducationInfo state={state} />
-      <PracticalExpInfo state={state} />
-      <button type="submit" onClick={(e) => handleSubmit(e)}>
-        Submit
-      </button>
-      <button onClick={(e) => handleEdit(e)}>edit</button>
+      {eduList.map((item) => {
+        return (
+          <EducationInfo
+            state={state}
+            uniqueId={item.uniqueId}
+            key={item.uniqueId}
+            handleRemove={handleRemove}
+          ></EducationInfo>
+        );
+      })}
+      {expList.map((item) => {
+        return (
+          <PracticalExpInfo
+            state={state}
+            uniqueId={item.uniqueId}
+            handleRemove={handleRemove}
+          ></PracticalExpInfo>
+        );
+      })}
+      <div>
+        <button type="submit" onClick={(e) => handleSubmit(e)}>
+          Submit
+        </button>
+        <button onClick={(e) => handleEdit(e)}>edit</button>
+        <button onClick={(e) => handleEduAdd(e)}>add education</button>
+        <button onClick={(e) => handleExpAdd(e)}>add experience</button>
+      </div>
     </form>
   );
 }

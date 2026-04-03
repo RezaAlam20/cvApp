@@ -4,6 +4,7 @@ import "./App.css";
 function GeneralInfo({ state }) {
   return (
     <section id="generalInfo" className="box">
+      <h2>General Information</h2>
       <InputPanel id="name" state={state}>
         First Name
       </InputPanel>
@@ -27,20 +28,22 @@ function PracticalExpInfo({ state, uniqueId, handleRemove }) {
   }
   return (
     <section id="practicalInfo" className="box">
+      <h2>Work Experiences</h2>
       <InputPanel id="companyName" state={state}>
         Company Name
       </InputPanel>
       <InputPanel id="positionTitle" state={state}>
         Positon Title
       </InputPanel>
-      <InputPanel id="responsibilities" textarea={true} state={state}>
-        Main Responsibilities
-      </InputPanel>
+
       <InputPanel id="startDate" type="date" state={state}>
         Date Joined
       </InputPanel>
       <InputPanel id="endDate" type="date" state={state}>
         Date Left
+      </InputPanel>
+      <InputPanel id="responsibilities" textarea={true} state={state}>
+        Main Responsibilities
       </InputPanel>
       {state == "idle" ? (
         <button id="removeExp" onClick={(e) => handleBtn(e)}>
@@ -59,6 +62,7 @@ function EducationInfo({ state, uniqueId, handleRemove }) {
   return (
     <>
       <section id="educationInfo" className={`box ${uniqueId}`}>
+        <h2>Education</h2>
         <InputPanel id="schoolName" state={state}>
           School Name
         </InputPanel>
@@ -66,7 +70,10 @@ function EducationInfo({ state, uniqueId, handleRemove }) {
           Title of Study
         </InputPanel>
         <InputPanel id="studyDate" type="date" state={state}>
-          Date of Study
+          Start Date
+        </InputPanel>
+        <InputPanel id="studyDateEnd" type="date" state={state}>
+          Finish Date
         </InputPanel>
         {state == "idle" ? (
           <button id="removeEdu" onClick={(e) => handleBtn(e)}>
@@ -113,9 +120,9 @@ function InputPanel({ id, type = "text", children, textarea = false, state }) {
     );
   } else {
     return (
-      <div className="inputContainer">
+      <div className="inputContainer" id={id + "-div"}>
         <label htmlFor={id}>{children}</label>
-        {value}
+        <p>{value}</p>
       </div>
     );
   }
